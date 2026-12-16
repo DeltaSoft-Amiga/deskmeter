@@ -139,6 +139,13 @@ Download the package for your distribution from the
 
 The package manager installs everything DeskMeter needs.
 
+On Fedora you can also install it from COPR, which keeps it up to date:
+
+```sh
+sudo dnf copr enable blackman/deskmeter
+sudo dnf install deskmeter
+```
+
 ### From source
 
 ```sh
