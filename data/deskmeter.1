@@ -1,0 +1,34 @@
+.TH DESKMETER 1 "December 2026" "deskmeter 0.2.0" "User Commands"
+.SH NAME
+deskmeter \- system monitor, weather and clock widgets for the Linux desktop
+.SH SYNOPSIS
+.B deskmeter
+.RB [ \-\-version ]
+.SH DESCRIPTION
+.B deskmeter
+shows borderless widgets on the desktop: CPU, GPU, memory, network, disks and
+their SMART health, battery, fans, processes, clock, weather, now playing and
+audio level. It sends desktop notifications when a reading crosses a limit.
+.PP
+Drag a widget with the left mouse button. Right-click it for settings, to add
+or remove widgets, and to quit.
+.SH OPTIONS
+.TP
+.B \-\-version
+Print the version and exit.
+.SH ENVIRONMENT
+.TP
+.B GDK_BACKEND
+DeskMeter runs through XWayland on Wayland sessions, so that widgets can keep
+their position. Set
+.B GDK_BACKEND=wayland
+to force native Wayland.
+.SH FILES
+.TP
+.I ~/.config/deskmeter/config.json
+Settings. Readable only by the user, because it may hold a weather API key.
+.TP
+.I ~/.config/autostart/deskmeter.desktop
+Created when "Start at login" is on.
+.SH SEE ALSO
+https://github.com/DeltaSoft-Amiga/deskmeter

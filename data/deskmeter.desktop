@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=DeskMeter
+GenericName=System Monitor Widget
+GenericName[el]=Γραφικό παρακολούθησης συστήματος
+Comment=CPU, GPU, RAM, VRAM, network and audio level on your desktop
+Comment[el]=CPU, GPU, RAM, VRAM, δίκτυο και στάθμη ήχου στην επιφάνεια εργασίας
+Exec=deskmeter
+Icon=deskmeter
+Terminal=false
+Categories=System;Monitor;
+Keywords=cpu;gpu;ram;memory;network;monitor;widget;conky;
+StartupNotify=false

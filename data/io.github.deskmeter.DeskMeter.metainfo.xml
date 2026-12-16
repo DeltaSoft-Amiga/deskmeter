@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.deskmeter.DeskMeter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>DeskMeter</name>
+  <summary>System monitor, weather and clock widgets for the desktop</summary>
+  <summary xml:lang="el">Γραφικά παρακολούθησης συστήματος, καιρού και ρολογιού</summary>
+  <description>
+    <p>
+      DeskMeter puts borderless widgets on your Linux desktop. It works on
+      XFCE, GNOME, KDE Plasma, Cinnamon, MATE, LXQt and other desktops.
+    </p>
+    <p>Indicators:</p>
+    <ul>
+      <li>CPU, GPU, RAM, VRAM and network as graphs, bars, rings or gauges</li>
+      <li>Disk space, read/write speed and SMART health</li>
+      <li>Clock and weather with a 3-day forecast</li>
+      <li>Battery, fans, top processes and system information</li>
+      <li>Now playing with player buttons, and an audio level meter</li>
+    </ul>
+    <p>
+      Smart alerts send a desktop notification when a part is too hot, memory
+      or a disk is nearly full, the battery is low, a disk's health gets worse
+      or rain is likely.
+    </p>
+  </description>
+  <launchable type="desktop-id">deskmeter.desktop</launchable>
+  <provides>
+    <binary>deskmeter</binary>
+  </provides>
+  <url type="homepage">https://github.com/DeltaSoft-Amiga/deskmeter</url>
+  <url type="bugtracker">https://github.com/DeltaSoft-Amiga/deskmeter/issues</url>
+  <developer id="io.github.deltasoft-amiga">
+    <name>DeltaSoft-Amiga</name>
+  </developer>
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+  </categories>
+  <keywords>
+    <keyword>conky</keyword>
+    <keyword>widget</keyword>
+    <keyword>monitor</keyword>
+    <keyword>weather</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-16">
+      <description>
+        <p>Several widgets, multi-monitor support, disk health (SMART), weather sources, smart alerts and Greek translation.</p>
+      </description>
+    </release>
+  </releases>
+</component>

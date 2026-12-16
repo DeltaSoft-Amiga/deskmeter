@@ -1,0 +1,95 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y desktop-file-utils appstream
+      - run: make lint
+      - name: Versions agree
+        run: |
+          v=$(make -s version)
+          grep -q "^version = \"$v\"" pyproject.toml
+          grep -q "^deskmeter ($v)" debian/changelog
+          grep -q "^Version: *$v$" packaging/rpm/deskmeter.spec
+          grep -q "^pkgver=$v$" packaging/arch/PKGBUILD
+          grep -q "<release version=\"$v\"" data/io.github.deskmeter.DeskMeter.metainfo.xml
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then test "${GITHUB_REF_NAME}" = "v$v"; fi
+
+  deb:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y debhelper devscripts
+      - run: dpkg-buildpackage -us -uc -b
+      - run: mkdir out && mv ../*.deb out/
+      - uses: actions/upload-artifact@v4
+        with: { name: deb, path: out/*.deb }
+
+  rpm:
+    needs: lint
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - run: dnf install -y git make rpm-build desktop-file-utils libappstream-glib
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$PWD"
+          v=$(make -s version)
+          mkdir -p ~/rpmbuild/SOURCES
+          git archive --format=tar.gz --prefix=deskmeter-$v/ -o ~/rpmbuild/SOURCES/deskmeter-$v.tar.gz HEAD
+          rpmbuild -ba packaging/rpm/deskmeter.spec
+          mkdir out && cp ~/rpmbuild/RPMS/noarch/*.rpm ~/rpmbuild/SRPMS/*.rpm out/
+      - uses: actions/upload-artifact@v4
+        with: { name: rpm, path: out/*.rpm }
+
+  arch:
+    needs: lint
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$PWD"
+          v=$(make -s version)
+          useradd -m builder
+          mkdir /build && cp packaging/arch/PKGBUILD /build/
+          git archive --format=tar.gz --prefix=deskmeter-$v/ -o /build/deskmeter-$v.tar.gz HEAD
+          chown -R builder /build
+          su builder -c 'cd /build && makepkg --nodeps --noconfirm'
+          mkdir out && cp /build/*.pkg.tar.zst out/
+      - uses: actions/upload-artifact@v4
+        with: { name: arch, path: out/*.pkg.tar.zst }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, rpm, arch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: make dist
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "DeskMeter ${GITHUB_REF_NAME#v}" \
+            --generate-notes deskmeter-*.tar.gz out/*

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deskmeter"
+version = "0.2.0"
+description = "Desktop widgets for Linux: system monitor, disk health (SMART), weather, clock, media and smart alerts"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+# PyGObject (GTK 3, GStreamer) comes from the distribution's packages; see README.
+dependencies = ["psutil"]
+classifiers = [
+    "Environment :: X11 Applications :: GTK",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://github.com/DeltaSoft-Amiga/deskmeter"
+Issues = "https://github.com/DeltaSoft-Amiga/deskmeter/issues"
+
+[project.scripts]
+deskmeter = "deskmeter.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

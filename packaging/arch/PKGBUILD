@@ -1,0 +1,19 @@
+# Maintainer: DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com>
+pkgname=deskmeter
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="System monitor, weather and clock widgets for the desktop"
+arch=('any')
+url="https://github.com/DeltaSoft-Amiga/deskmeter"
+license=('MIT')
+depends=('python' 'python-gobject' 'python-cairo' 'gtk3' 'python-psutil')
+optdepends=('udisks2: disk health (SMART)'
+            'gst-plugins-good: audio level meter')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "$pkgname-$pkgver"
+    make install DESTDIR="$pkgdir" PREFIX=/usr PYTHON=/usr/bin/python3
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

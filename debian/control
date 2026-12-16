@@ -1,0 +1,31 @@
+Source: deskmeter
+Section: utils
+Priority: optional
+Maintainer: DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/DeltaSoft-Amiga/deskmeter
+Vcs-Git: https://github.com/DeltaSoft-Amiga/deskmeter.git
+Vcs-Browser: https://github.com/DeltaSoft-Amiga/deskmeter
+Rules-Requires-Root: no
+
+Package: deskmeter
+Architecture: all
+Depends: ${misc:Depends},
+         python3 (>= 3.8),
+         python3-gi,
+         python3-gi-cairo,
+         python3-psutil,
+         gir1.2-gtk-3.0
+Recommends: udisks2,
+            gir1.2-gstreamer-1.0,
+            gstreamer1.0-plugins-good,
+            gstreamer1.0-pulseaudio
+Description: system monitor, weather and clock widgets for the desktop
+ DeskMeter puts borderless widgets on the Linux desktop: CPU, GPU, RAM,
+ VRAM, network, disks and their SMART health, battery, fans, top
+ processes, clock, weather, now playing and an audio level meter.
+ .
+ Smart alerts send a desktop notification when a part is too hot, memory
+ or a disk is nearly full, the battery is low or a disk's health gets
+ worse. It works on XFCE, GNOME, KDE Plasma, Cinnamon, MATE and LXQt.
