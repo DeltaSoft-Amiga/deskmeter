@@ -53,6 +53,8 @@ jobs:
           git archive --format=tar.gz --prefix=deskmeter-$v/ -o ~/rpmbuild/SOURCES/deskmeter-$v.tar.gz HEAD
           rpmbuild -ba packaging/rpm/deskmeter.spec
           mkdir out && cp ~/rpmbuild/RPMS/noarch/*.rpm ~/rpmbuild/SRPMS/*.rpm out/
+      - name: COPR source RPM builds
+        run: make -f .copr/Makefile srpm outdir=/tmp/copr && ls /tmp/copr/*.src.rpm
       - uses: actions/upload-artifact@v4
         with: { name: rpm, path: out/*.rpm }
 
