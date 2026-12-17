@@ -46,6 +46,11 @@
   </keywords>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-12-17">
+      <description>
+        <p>Indicators appear on a widget in the order they are ticked in Settings.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-16">
       <description>
         <p>Several widgets, multi-monitor support, disk health (SMART), weather sources, smart alerts and Greek translation.</p>

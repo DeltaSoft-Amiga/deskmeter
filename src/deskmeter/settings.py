@@ -124,7 +124,7 @@ class SettingsWindow(Gtk.Window):
 
         # indicators: order, visibility, style
         box.add(_heading(_("Indicators")))
-        box.add(_label(_("Tick what to show; arrows change the order."), dim=True))
+        box.add(_label(_("Tick what to show, in the order you want it; arrows change the order."), dim=True))
         shown = [dict(i) for i in wcfg["indicators"] if i.get("type") in STYLES]
         rows = shown + [{"type": t, "style": STYLES[t][0], "_off": True} for t in TYPES
                         if not any(i["type"] == t for i in shown)]
@@ -242,12 +242,21 @@ class SettingsWindow(Gtk.Window):
         self._changed()
 
     def _ind_toggle(self, index, on):
-        ind = self._ind_rows[index]
+        # A ticked indicator goes after the ones already shown, so the widget
+        # shows them in the order they were ticked; an unticked one goes to
+        # the top of the hidden ones.
+        rows = self._ind_rows
+        ind = rows.pop(index)
         if on:
             ind.pop("_off", None)
         else:
             ind["_off"] = True
+        rows.insert(max((k + 1 for k, i in enumerate(rows) if not i.get("_off")), default=0),
+                    ind)
         self._ind_commit()
+        # Rebuilding the list here would destroy the check button inside its
+        # own signal handler; do it once the handler has returned.
+        GLib.idle_add(lambda: self._refresh_indicator_list() and False)
         if on and ind["type"] == "weather" and self.cfg["weather"].get("lat") is None:
             self.notebook.set_current_page(PAGES.index("weather"))
 

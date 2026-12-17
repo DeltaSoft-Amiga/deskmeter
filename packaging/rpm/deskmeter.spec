@@ -1,5 +1,5 @@
 Name:           deskmeter
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        System monitor, weather and clock widgets for the desktop
 License:        MIT
@@ -48,5 +48,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Thu Dec 17 2026 DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com> - 0.2.1-1
+- Indicators appear in the order they are ticked in Settings
+
 * Wed Dec 16 2026 DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com> - 0.2.0-1
 - First packaged release

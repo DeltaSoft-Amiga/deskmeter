@@ -123,8 +123,8 @@ _TABLES = {
         # --- settings window
         "DeskMeter settings": "Ρυθμίσεις DeskMeter", "Widget": "Widget",
         "General": "Γενικά", "Alerts": "Ειδοποιήσεις", "Widget {0}": "Widget {0}",
-        "Tick what to show; arrows change the order.":
-            "Τσέκαρε τι θα εμφανίζεται· τα βέλη αλλάζουν τη σειρά.",
+        "Tick what to show, in the order you want it; arrows change the order.":
+            "Τσέκαρε ό,τι θέλεις να εμφανίζεται, με τη σειρά που το θέλεις· τα βέλη αλλάζουν τη σειρά.",
         "(not on this computer)": "(δεν υπάρχει σε αυτόν τον υπολογιστή)",
         "Look": "Εμφάνιση", "Language": "Γλώσσα", "24-hour clock": "Ρολόι 24 ωρών",
         "Apply": "Εφαρμογή", "Saved.": "Αποθηκεύτηκε.",

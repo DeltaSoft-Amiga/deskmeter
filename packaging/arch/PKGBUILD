@@ -1,6 +1,6 @@
 # Maintainer: DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com>
 pkgname=deskmeter
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc="System monitor, weather and clock widgets for the desktop"
 arch=('any')
