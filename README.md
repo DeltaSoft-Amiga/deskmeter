@@ -139,6 +139,14 @@ Download the package for your distribution from the
 
 The package manager installs everything DeskMeter needs.
 
+On Ubuntu 24.04 and newer you can also install it from the PPA, which keeps
+it up to date:
+
+```sh
+sudo add-apt-repository ppa:j-georkas/deskmeter
+sudo apt install deskmeter
+```
+
 On Fedora you can also install it from COPR, which keeps it up to date:
 
 ```sh
@@ -200,6 +208,10 @@ packaging is in `debian/`, `packaging/rpm/` and `packaging/arch/`.
 
 GitHub Actions builds the `.deb`, `.rpm`, Arch package and source tarball
 and attaches them to a new release.
+
+3. Run `make ppa` to upload the source package to the Ubuntu PPA (it needs
+   `dput` and the GPG key registered on Launchpad), and start a COPR build
+   with `copr-cli build-package blackman/deskmeter --name deskmeter`.
 
 ## License
 

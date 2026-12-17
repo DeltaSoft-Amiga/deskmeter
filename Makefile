@@ -51,4 +51,8 @@ dist:
 version:
 	@echo $(VERSION)
 
-.PHONY: all install uninstall lint dist version
+# Upload the source package to the Launchpad PPA (see packaging/ppa.sh).
+ppa:
+	packaging/ppa.sh
+
+.PHONY: all install uninstall lint dist version ppa
