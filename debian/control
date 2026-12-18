@@ -1,5 +1,6 @@
 Source: deskmeter
 Section: utils
+Priority: optional
 Maintainer: J. Georkas <j.georkas@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                dh-sequence-python3,
