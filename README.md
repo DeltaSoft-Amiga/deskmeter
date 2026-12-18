@@ -203,7 +203,7 @@ packaging is in `debian/`, `packaging/rpm/` and `packaging/arch/`.
 
 1. Set the new version in `src/deskmeter/__init__.py`, `pyproject.toml`,
    `debian/changelog`, `packaging/rpm/deskmeter.spec`, `packaging/arch/PKGBUILD`
-   and the `<releases>` list in `data/io.github.deskmeter.DeskMeter.metainfo.xml`.
+   and the `<releases>` list in `data/io.github.DeltaSoft_Amiga.deskmeter.metainfo.xml`.
 2. Commit, then tag and push: `git tag v0.3.0 && git push origin main v0.3.0`.
 
 GitHub Actions builds the `.deb`, `.rpm`, Arch package and source tarball

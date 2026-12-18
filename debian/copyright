@@ -3,7 +3,15 @@ Upstream-Name: deskmeter
 Source: https://github.com/DeltaSoft-Amiga/deskmeter
 
 Files: *
-Copyright: 2026 DeskMeter contributors
+Copyright: 2026 J. Georkas
+License: MIT
+
+Files: data/*.metainfo.xml
+Copyright: 2026 J. Georkas
+License: CC0-1.0
+
+Files: debian/*
+Copyright: 2026 J. Georkas <j.georkas@gmail.com>
 License: MIT
 
 License: MIT
@@ -24,3 +32,7 @@ License: MIT
  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
+
+License: CC0-1.0
+ On Debian systems, the complete text of the Creative Commons Zero v1.0
+ Universal license can be found in "/usr/share/common-licenses/CC0-1.0".

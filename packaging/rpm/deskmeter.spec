@@ -1,5 +1,5 @@
 Name:           deskmeter
-Version:        0.2.1
+Version:        0.2.2
 Release:        1%{?dist}
 Summary:        System monitor, weather and clock widgets for the desktop
 License:        MIT
@@ -8,10 +8,12 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  make
+BuildRequires:  python3-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 
-Requires:       python3 >= 3.8
+# The bytecode in the private directory is built for this Python.
+Requires:       python(abi) = %{python3_version}
 Requires:       python3-gobject
 Requires:       python3-psutil
 Requires:       gtk3
@@ -32,6 +34,8 @@ notification when a reading crosses a limit.
 
 %install
 %make_install PREFIX=%{_prefix} PYTHON=%{python3}
+# The modules live in a private directory, not in site-packages.
+%py_byte_compile %{python3} %{buildroot}%{_datadir}/%{name}/
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
@@ -44,12 +48,16 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 %{_datadir}/%{name}/
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
-%{_metainfodir}/io.github.deskmeter.DeskMeter.metainfo.xml
+%{_metainfodir}/io.github.DeltaSoft_Amiga.deskmeter.metainfo.xml
 %{_mandir}/man1/%{name}.1*
 
 %changelog
-* Thu Dec 17 2026 DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com> - 0.2.1-1
+* Fri Dec 18 2026 J. Georkas <j.georkas@gmail.com> - 0.2.2-1
+- New AppStream ID io.github.DeltaSoft_Amiga.deskmeter
+- Byte-compile the private Python modules; require the matching python(abi)
+
+* Thu Dec 17 2026 J. Georkas <j.georkas@gmail.com> - 0.2.1-1
 - Indicators appear in the order they are ticked in Settings
 
-* Wed Dec 16 2026 DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com> - 0.2.0-1
+* Wed Dec 16 2026 J. Georkas <j.georkas@gmail.com> - 0.2.0-1
 - First packaged release

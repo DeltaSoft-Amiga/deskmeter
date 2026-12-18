@@ -4,3 +4,7 @@
 
 override_dh_auto_install:
 	$(MAKE) install DESTDIR=$(CURDIR)/debian/deskmeter PREFIX=/usr PYTHON=/usr/bin/python3
+
+# The modules live in a private directory, not in dist-packages.
+override_dh_python3:
+	dh_python3 /usr/share/deskmeter

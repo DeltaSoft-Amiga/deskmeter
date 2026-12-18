@@ -21,10 +21,10 @@ jobs:
         run: |
           v=$(make -s version)
           grep -q "^version = \"$v\"" pyproject.toml
-          grep -q "^deskmeter ($v)" debian/changelog
+          grep -q "^deskmeter ($v-" debian/changelog
           grep -q "^Version: *$v$" packaging/rpm/deskmeter.spec
           grep -q "^pkgver=$v$" packaging/arch/PKGBUILD
-          grep -q "<release version=\"$v\"" data/io.github.deskmeter.DeskMeter.metainfo.xml
+          grep -q "<release version=\"$v\"" data/io.github.DeltaSoft_Amiga.deskmeter.metainfo.xml
           if [ "${GITHUB_REF_TYPE}" = tag ]; then test "${GITHUB_REF_NAME}" = "v$v"; fi
 
   deb:
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y build-essential debhelper devscripts
+      - run: sudo apt-get update && sudo apt-get install -y build-essential debhelper devscripts dh-python
       - run: dpkg-buildpackage -us -uc -b
       - run: mkdir out && mv ../*.deb out/
       - uses: actions/upload-artifact@v4

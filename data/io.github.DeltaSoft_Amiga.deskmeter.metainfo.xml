@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.deskmeter.DeskMeter</id>
+  <id>io.github.DeltaSoft_Amiga.deskmeter</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>DeskMeter</name>
@@ -9,7 +9,7 @@
   <description>
     <p>
       DeskMeter puts borderless widgets on your Linux desktop. It works on
-      XFCE, GNOME, KDE Plasma, Cinnamon, MATE, LXQt and other desktops.
+      Xfce, GNOME, KDE Plasma, Cinnamon, MATE, LXQt and other desktops.
     </p>
     <p>Indicators:</p>
     <ul>
@@ -25,6 +25,9 @@
       or rain is likely.
     </p>
   </description>
+  <replaces>
+    <id>io.github.deskmeter.DeskMeter</id>
+  </replaces>
   <launchable type="desktop-id">deskmeter.desktop</launchable>
   <provides>
     <binary>deskmeter</binary>
@@ -46,6 +49,11 @@
   </keywords>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-12-18">
+      <description>
+        <p>New application ID and packaging for the Debian and Fedora archives.</p>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-17">
       <description>
         <p>Indicators appear on a widget in the order they are ticked in Settings.</p>

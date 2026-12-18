@@ -1,18 +1,18 @@
 Source: deskmeter
 Section: utils
-Priority: optional
-Maintainer: DeltaSoft-Amiga <DeltaSoft-Amiga@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13)
-Standards-Version: 4.7.0
+Maintainer: J. Georkas <j.georkas@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-sequence-python3,
+               python3:any
+Standards-Version: 4.7.4
 Homepage: https://github.com/DeltaSoft-Amiga/deskmeter
 Vcs-Git: https://github.com/DeltaSoft-Amiga/deskmeter.git
 Vcs-Browser: https://github.com/DeltaSoft-Amiga/deskmeter
-Rules-Requires-Root: no
 
 Package: deskmeter
 Architecture: all
 Depends: ${misc:Depends},
-         python3 (>= 3.8),
+         ${python3:Depends},
          python3-gi,
          python3-gi-cairo,
          python3-psutil,
@@ -28,4 +28,4 @@ Description: system monitor, weather and clock widgets for the desktop
  .
  Smart alerts send a desktop notification when a part is too hot, memory
  or a disk is nearly full, the battery is low or a disk's health gets
- worse. It works on XFCE, GNOME, KDE Plasma, Cinnamon, MATE and LXQt.
+ worse. It works on Xfce, GNOME, KDE Plasma, Cinnamon, MATE and LXQt.

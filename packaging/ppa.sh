@@ -33,6 +33,9 @@ for s in $SERIES; do
     src="$work/$s/deskmeter-$v"
     mkdir -p "$src"
     git archive HEAD | tar -x -C "$src"
+    # The PPA keeps native versions (0.2.1+noble1); the Debian archive
+    # package uses 3.0 (quilt) with an upstream tarball.
+    echo "3.0 (native)" > "$src/debian/source/format"
     {
         printf 'deskmeter (%s) %s; urgency=medium\n\n' "$pv" "$s"
         printf '  * DeskMeter %s for Ubuntu %s.\n\n' "$v" "$s"

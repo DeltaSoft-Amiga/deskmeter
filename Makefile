@@ -4,7 +4,7 @@
 # For a quick per-user install use ./install.sh instead.
 
 APP      = deskmeter
-APPID    = io.github.deskmeter.DeskMeter
+APPID    = io.github.DeltaSoft_Amiga.deskmeter
 VERSION := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' src/$(APP)/__init__.py)
 
 PREFIX  ?= /usr/local

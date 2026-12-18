@@ -18,9 +18,8 @@ import urllib.request
 
 from . import __version__
 
-# MET Norway asks every client to identify itself. Point this at the
-# project's homepage once it is published.
-HOMEPAGE = "https://github.com/deskmeter/deskmeter"
+# MET Norway asks every client to identify itself.
+HOMEPAGE = "https://github.com/DeltaSoft-Amiga/deskmeter"
 USER_AGENT = f"DeskMeter/{__version__} (+{HOMEPAGE})"
 
 PROVIDERS = {

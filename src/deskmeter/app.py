@@ -409,7 +409,7 @@ class Widget(Gtk.Window):
 
 class DeskMeterApp(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="io.github.deskmeter.DeskMeter")
+        super().__init__(application_id="io.github.DeltaSoft_Amiga.deskmeter")
         self.cfg = config.load()
         i18n.set_language(self.cfg.get("language", "en"))
         self.hub = None
