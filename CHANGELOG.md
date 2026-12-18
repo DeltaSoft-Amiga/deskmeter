@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-18
+
+- Runs as a Flatpak: inside the sandbox the top processes and disk space
+  of the host are read through `flatpak-spawn --host`, and "start at
+  login" goes through the Background portal
+- The desktop file and icon are named after the application ID
+  (`io.github.DeltaSoft_Amiga.deskmeter`)
+- Screenshots in the AppStream metadata
+
 ## 0.2.2 — 2026-12-18
 
 - New AppStream ID `io.github.DeltaSoft_Amiga.deskmeter`; the old

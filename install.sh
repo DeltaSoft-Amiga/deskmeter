@@ -6,6 +6,7 @@
 set -eu
 
 APP=deskmeter
+APPID=io.github.DeltaSoft_Amiga.deskmeter
 HERE=$(cd "$(dirname "$0")" && pwd)
 PREFIX="$HOME/.local"
 ACTION=install
@@ -27,7 +28,8 @@ ICONDIR="$PREFIX/share/icons/hicolor/scalable/apps"
 
 if [ "$ACTION" = uninstall ]; then
     rm -rf "$LIBDIR"
-    rm -f "$BINDIR/$APP" "$APPDIR/$APP.desktop" "$ICONDIR/$APP.svg"
+    rm -f "$BINDIR/$APP" "$APPDIR/$APPID.desktop" "$ICONDIR/$APPID.svg" \
+          "$APPDIR/$APP.desktop" "$ICONDIR/$APP.svg"
     rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$APP.desktop"
     echo "DeskMeter removed. Settings are kept in ${XDG_CONFIG_HOME:-$HOME/.config}/$APP"
     exit 0
@@ -82,8 +84,9 @@ PYTHONPATH="$LIBDIR\${PYTHONPATH:+:\$PYTHONPATH}" exec python3 -m $APP "\$@"
 EOF
 chmod 755 "$BINDIR/$APP"
 
-sed "s|^Exec=.*|Exec=$BINDIR/$APP|" "$HERE/data/$APP.desktop" > "$APPDIR/$APP.desktop"
-cp "$HERE/data/$APP.svg" "$ICONDIR/$APP.svg"
+rm -f "$APPDIR/$APP.desktop" "$ICONDIR/$APP.svg"   # names used before 0.3.0
+sed "s|^Exec=.*|Exec=$BINDIR/$APP|" "$HERE/data/$APPID.desktop" > "$APPDIR/$APPID.desktop"
+cp "$HERE/data/$APPID.svg" "$ICONDIR/$APPID.svg"
 command -v update-desktop-database >/dev/null && update-desktop-database "$APPDIR" 2>/dev/null || true
 command -v gtk-update-icon-cache >/dev/null && \
     gtk-update-icon-cache -q "$PREFIX/share/icons/hicolor" 2>/dev/null || true

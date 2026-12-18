@@ -57,7 +57,7 @@ class SettingsWindow(Gtk.Window):
         self.set_keep_above(True)   # widgets usually sit below other windows
         self.set_default_size(560, 620)
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_icon_name("deskmeter")
+        self.set_icon_name("io.github.DeltaSoft_Amiga.deskmeter")
 
         self.notebook = Gtk.Notebook()
         self.add(self.notebook)

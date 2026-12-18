@@ -10,6 +10,8 @@ import time
 
 import psutil
 
+from . import host
+
 
 # --------------------------------------------------------------------- CPU
 
@@ -96,17 +98,38 @@ _SKIP_FS = {"squashfs", "tmpfs", "devtmpfs", "overlay", "ramfs", "iso9660", "udf
 _SKIP_MOUNT_PREFIX = ("/boot/efi", "/efi", "/snap/", "/var/snap/", "/var/lib/docker", "/run/", "/proc", "/sys")
 
 
+def _partitions():
+    """[(mountpoint, device, fstype)] of the machine, also from inside Flatpak."""
+    if host.IN_FLATPAK:
+        return [(m["mount"], m["device"], m["fstype"]) for m in host.mounts()
+                if m["device"].startswith("/dev/")]
+    return [(p.mountpoint, p.device, p.fstype) for p in psutil.disk_partitions(all=False)]
+
+
 def list_mounts():
     """Real, user-visible filesystems: [(mountpoint, device, fstype)]."""
     out, seen = [], set()
-    for p in psutil.disk_partitions(all=False):
-        if p.fstype in _SKIP_FS or p.mountpoint.startswith(_SKIP_MOUNT_PREFIX):
+    for mp, dev, fs in _partitions():
+        if fs in _SKIP_FS or mp.startswith(_SKIP_MOUNT_PREFIX):
             continue
-        if p.device.startswith("/dev/loop") or p.device in seen:
+        if dev.startswith("/dev/loop") or dev in seen:
             continue
-        seen.add(p.device)
-        out.append((p.mountpoint, p.device, p.fstype))
+        seen.add(dev)
+        out.append((mp, dev, fs))
     return out
+
+
+def _usage(mountpoint):
+    """(used, total, percent) like psutil.disk_usage; raises OSError if unknown."""
+    if host.IN_FLATPAK:
+        for m in host.mounts():
+            if m["mount"] == mountpoint:
+                room = m["used"] + m["avail"]
+                pct = round(m["used"] / room * 100, 1) if room else 0.0
+                return m["used"], m["total"], pct
+        raise OSError(mountpoint)
+    u = psutil.disk_usage(mountpoint)
+    return u.used, u.total, u.percent
 
 
 def _is_whole_disk(name):
@@ -139,13 +162,13 @@ class Disks:
             if wanted is not None and mp not in wanted:
                 continue
             try:
-                u = psutil.disk_usage(mp)
+                used, total, percent = _usage(mp)
             except OSError:
                 continue
-            if u.total < 256 * 1024 ** 2:
+            if total < 256 * 1024 ** 2:
                 continue  # tiny boot/EFI partitions
-            mounts.append({"mount": mp, "device": dev, "used": u.used, "total": u.total,
-                           "percent": u.percent})
+            mounts.append({"mount": mp, "device": dev, "used": used, "total": total,
+                           "percent": percent})
         now = time.monotonic()
         rd, wr = self._io()
         dt = max(now - self._t, 1e-3)
@@ -187,8 +210,12 @@ def read_fans():
 class Processes:
     def __init__(self):
         self._ncpu = psutil.cpu_count() or 1
+        # Inside Flatpak only the sandbox's processes are visible: ask the host.
+        self._host = host.Processes(self._ncpu) if host.IN_FLATPAK else None
 
     def read(self, n=5):
+        if self._host is not None:
+            return self._host.read(n)
         rows = []
         for p in psutil.process_iter(["name", "cpu_percent", "memory_info"]):
             info = p.info
@@ -205,7 +232,7 @@ class Processes:
 
 def _os_name():
     try:
-        with open("/etc/os-release") as f:
+        with open(host.os_release_path()) as f:
             for line in f:
                 if line.startswith("PRETTY_NAME="):
                     return line.split("=", 1)[1].strip().strip('"')

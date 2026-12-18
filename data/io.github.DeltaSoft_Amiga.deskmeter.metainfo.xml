@@ -28,10 +28,28 @@
   <replaces>
     <id>io.github.deskmeter.DeskMeter</id>
   </replaces>
-  <launchable type="desktop-id">deskmeter.desktop</launchable>
+  <launchable type="desktop-id">io.github.DeltaSoft_Amiga.deskmeter.desktop</launchable>
   <provides>
     <binary>deskmeter</binary>
   </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>System monitor widgets: graphs, rings, disk health and top processes</caption>
+      <image>https://raw.githubusercontent.com/DeltaSoft-Amiga/deskmeter/v0.3.0/data/screenshots/system.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Weather forecast, clock, now playing, audio level and system information</caption>
+      <image>https://raw.githubusercontent.com/DeltaSoft-Amiga/deskmeter/v0.3.0/data/screenshots/weather-media.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Gauges, graphs and bars in different themes</caption>
+      <image>https://raw.githubusercontent.com/DeltaSoft-Amiga/deskmeter/v0.3.0/data/screenshots/themes.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#a8c8e8</color>
+    <color type="primary" scheme_preference="dark">#1b2333</color>
+  </branding>
   <url type="homepage">https://github.com/DeltaSoft-Amiga/deskmeter</url>
   <url type="bugtracker">https://github.com/DeltaSoft-Amiga/deskmeter/issues</url>
   <developer id="io.github.deltasoft-amiga">
@@ -49,6 +67,15 @@
   </keywords>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-12-18">
+      <description>
+        <p>Runs as a Flatpak: top processes, disk space and start at login work inside the sandbox.</p>
+        <ul>
+          <li>The desktop file and icon are named after the application ID</li>
+          <li>Screenshots in the software centre</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.2" date="2026-12-18">
       <description>
         <p>New application ID and packaging for the Debian and Fedora archives.</p>

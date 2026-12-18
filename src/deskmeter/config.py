@@ -144,7 +144,15 @@ def save(cfg):
 
 # ------------------------------------------------------------- autostart
 
+# Inside Flatpak the autostart entry is written by the Background portal on
+# the host, where the sandbox cannot see it; remember the choice here.
+_PORTAL_MARK = os.path.join(_config_home(), APP_ID, "autostart-portal")
+
+
 def autostart_enabled():
+    from . import host
+    if host.IN_FLATPAK:
+        return os.path.exists(_PORTAL_MARK)
     return os.path.exists(AUTOSTART_PATH)
 
 
@@ -156,6 +164,16 @@ def _launch_command():
 
 
 def set_autostart(enabled):
+    from . import host
+    if host.IN_FLATPAK:
+        reason = "Show the desktop widgets when you log in"
+        if host.request_autostart(enabled, reason):
+            if enabled:
+                os.makedirs(os.path.dirname(_PORTAL_MARK), exist_ok=True)
+                open(_PORTAL_MARK, "w").close()
+            elif os.path.exists(_PORTAL_MARK):
+                os.remove(_PORTAL_MARK)
+        return
     if not enabled:
         try:
             os.remove(AUTOSTART_PATH)
@@ -170,7 +188,7 @@ def set_autostart(enabled):
             "Name=DeskMeter\n"
             "Comment=System monitor widget for the desktop\n"
             f"Exec={_launch_command()}\n"
-            "Icon=deskmeter\n"
+            "Icon=io.github.DeltaSoft_Amiga.deskmeter\n"
             "X-GNOME-Autostart-enabled=true\n"
             "X-GNOME-Autostart-Delay=5\n"
         )

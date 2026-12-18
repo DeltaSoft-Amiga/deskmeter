@@ -1,0 +1,47 @@
+app-id: io.github.DeltaSoft_Amiga.deskmeter
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: deskmeter
+
+finish-args:
+  # The widgets are positioned windows: DeskMeter runs through X11/XWayland,
+  # because Wayland does not let ordinary windows choose their position.
+  - --share=ipc
+  - --socket=x11
+  # GPU load, temperature and VRAM: NVIDIA's NVML needs /dev/nvidia*.
+  - --device=dri
+  # Weather forecasts and album art for "now playing".
+  - --share=network
+  # Audio level meter: reads the level of the default output's monitor.
+  - --socket=pulseaudio
+  # Desktop notifications for smart alerts.
+  - --talk-name=org.freedesktop.Notifications
+  # "Now playing": any MPRIS media player.
+  - --talk-name=org.mpris.MediaPlayer2.*
+  # Disk health (SMART) through udisks2.
+  - --system-talk-name=org.freedesktop.UDisks2
+  # Top processes and disk space of the host: the sandbox sees only its own
+  # processes and mounts, so DeskMeter reads them with flatpak-spawn --host
+  # (cat /proc/*/stat, findmnt). See src/deskmeter/host.py.
+  - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  - name: python3-psutil
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}"
+        --prefix=${FLATPAK_DEST} psutil --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz
+        sha256: 0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372
+
+  - name: deskmeter
+    buildsystem: simple
+    build-commands:
+      - make install PREFIX=${FLATPAK_DEST} PYTHON=/usr/bin/python3
+    sources:
+      - type: git
+        url: https://github.com/DeltaSoft-Amiga/deskmeter.git
+        tag: v0.3.0

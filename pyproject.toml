@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deskmeter"
-version = "0.2.2"
+version = "0.3.0"
 description = "Desktop widgets for Linux: system monitor, disk health (SMART), weather, clock, media and smart alerts"
 readme = "README.md"
 license = { text = "MIT" }
