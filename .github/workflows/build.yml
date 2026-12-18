@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
-      - run: dnf install -y git make rpm-build desktop-file-utils libappstream-glib
+      - run: dnf install -y git make rpm-build python3-devel desktop-file-utils libappstream-glib
       - uses: actions/checkout@v4
       - name: Build
         run: |
