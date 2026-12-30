@@ -314,6 +314,11 @@ class SettingsWindow(Gtk.Window):
             _combo([(str(v), f"{v:g} s") for v in (0.5, 1.0, 2.0, 5.0)],
                    str(float(cfg["interval"])), lambda v: self._set_g("interval", float(v))))
         hub = self.app.hub
+        if hub.has_battery:
+            put(_("Battery update"),
+                _combo([("0", _("Same as the others")), ("10", "10 s"), ("30", "30 s"),
+                        ("60", "1 min")], str(cfg["battery_interval"]),
+                       lambda v: self._set_g("battery_interval", int(v))))
         if hub.gpus:
             options = [("auto", _("Automatic"))] + [(g.id, f"{g.vendor} {g.name}")
                                                      for g in hub.gpus]

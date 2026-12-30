@@ -41,7 +41,8 @@ Sunset. Each widget has its own theme.
     opacity and layer; which monitors it shows on and whether it shows on
     all workspaces
   - **General**: language (English, Ελληνικά or the system's), update
-    interval, graphics card, 24-hour clock, start at login
+    interval (the battery can have a slower one), graphics card, 24-hour clock,
+    start at login
   - **Weather**: source, location, units
   - **Alerts**: notification limits
   - **Disks**: which filesystems to show, SMART details and self-tests

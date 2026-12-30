@@ -22,6 +22,7 @@ _TABLES = {
         "Show on all workspaces": "Εμφάνιση σε όλους τους χώρους εργασίας",
         "primary": "κύρια",
         "Update interval": "Συχνότητα ανανέωσης",
+        "Battery update": "Ανανέωση μπαταρίας", "Same as the others": "Όπως οι υπόλοιπες",
         "Start at login": "Εκκίνηση κατά τη σύνδεση",
         "Quit": "Έξοδος",
         "Network": "Δίκτυο",
