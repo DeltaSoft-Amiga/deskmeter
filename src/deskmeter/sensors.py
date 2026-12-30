@@ -249,11 +249,12 @@ def read_battery():
             if rate:
                 secs = int(now / rate * 3600)
             break
+    # The kernel's own figure, so that DeskMeter shows the same as the desktop
+    capacity = _total(bats, "capacity")
+    if capacity is not None and (percent is None or len(bats) == 1):
+        percent = min(100.0, capacity / len(bats))
     if percent is None:
-        capacity = _total(bats, "capacity")
-        if capacity is None:
-            return None
-        percent = capacity / len(bats)
+        return None
 
     states = {b.get("status") for b in bats}
     if any(s.get("type") == "Mains" and s.get("online") == "1" for s in supplies):
