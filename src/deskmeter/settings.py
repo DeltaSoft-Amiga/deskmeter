@@ -407,7 +407,7 @@ class SettingsWindow(Gtk.Window):
                            dim=True, wrap=True))
         test = Gtk.Button(label=_("Send a test notification"))
         test.set_halign(Gtk.Align.START)
-        test.connect("clicked", lambda *_: alerts.notify(
+        test.connect("clicked", lambda *_args: alerts.notify(
             "DeskMeter", _("Notifications work.")))
         box.add(test)
         return scroller
