@@ -66,7 +66,9 @@ class Widget(Gtk.Window):
         self.set_skip_taskbar_hint(True)
         self.set_skip_pager_hint(True)
         self.set_accept_focus(False)
-        self.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+        # Not UTILITY: GNOME puts those in the same layer as the application's highest
+        # window, so the settings window (kept above) lifted the widget over everything
+        self.set_type_hint(Gdk.WindowTypeHint.NORMAL)
         self.set_app_paintable(True)
         visual = self.get_screen().get_rgba_visual()
         if visual is not None:
