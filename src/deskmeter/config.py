@@ -40,6 +40,7 @@ DEFAULTS = {
     "version": VERSION,
     "language": "en",          # en | el | system
     "interval": 1.0,           # seconds
+    "battery_interval": 0,     # seconds, 0 = at every update
     "gpu": None,               # GPU id, None = automatic
     "clock_24h": True,
     "disks": {"mounts": None},  # None = every real filesystem, else a list

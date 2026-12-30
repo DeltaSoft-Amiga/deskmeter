@@ -18,7 +18,8 @@ from . import host
 class Cpu:
     # (hwmon chip, preferred labels) in order of preference
     _TEMP_SOURCES = (
-        ("k10temp", ("Tctl", "Tdie")),
+        # Tctl drives the fans: on some Ryzen/Threadripper it reads 10 to 27 °C too high
+        ("k10temp", ("Tdie", "Tctl")),
         ("zenpower", ("Tdie", "Tctl")),
         ("coretemp", ("Package id 0",)),
         ("cpu_thermal", ()),
@@ -41,9 +42,10 @@ class Cpu:
             entries = temps.get(chip)
             if not entries:
                 continue
-            for e in entries:
-                if not labels or e.label in labels:
-                    return e.current
+            for label in labels:
+                for e in entries:
+                    if e.label == label:
+                        return e.current
             return entries[0].current
         return None
 
@@ -58,6 +60,13 @@ def read_memory():
 # ----------------------------------------------------------------- Network
 
 _VIRTUAL_NICS = ("lo", "veth", "docker", "br-", "virbr", "vnet")
+_SYS_NET = "/sys/class/net"
+
+
+def _is_hardware_nic(name):
+    """False for VPNs, bridges, bonds, VLANs...: their traffic also goes through
+    a real card, so adding both would count every byte twice."""
+    return os.path.exists(f"{_SYS_NET}/{name}/device")
 
 
 class Net:
@@ -67,22 +76,25 @@ class Net:
 
     @staticmethod
     def _counters():
-        rx = tx = 0
-        for name, s in psutil.net_io_counters(pernic=True).items():
-            if name.startswith(_VIRTUAL_NICS):
-                continue
-            rx += s.bytes_recv
-            tx += s.bytes_sent
-        return rx, tx
+        """{interface: (bytes received, bytes sent)}"""
+        nics = {name: (s.bytes_recv, s.bytes_sent)
+                for name, s in psutil.net_io_counters(pernic=True).items()
+                if not name.startswith(_VIRTUAL_NICS)}
+        # No card at all (container, WSL): keep what there is
+        return {n: v for n, v in nics.items() if _is_hardware_nic(n)} or nics
 
     def read(self):
         now = time.monotonic()
-        rx, tx = self._counters()
+        cur = self._counters()
         dt = max(now - self._t, 1e-3)
-        down = max(0.0, (rx - self._last[0]) / dt)
-        up = max(0.0, (tx - self._last[1]) / dt)
-        self._last, self._t = (rx, tx), now
-        return {"down": down, "up": up}
+        down = up = 0
+        for name, (rx, tx) in cur.items():
+            # an interface that has just appeared starts from here, not from zero
+            last_rx, last_tx = self._last.get(name, (rx, tx))
+            down += max(0, rx - last_rx)
+            up += max(0, tx - last_tx)
+        self._last, self._t = cur, now
+        return {"down": down / dt, "up": up / dt}
 
 
 # ----------------------------------------------------------------- Cores
@@ -96,12 +108,14 @@ def read_cores():
 _SKIP_FS = {"squashfs", "tmpfs", "devtmpfs", "overlay", "ramfs", "iso9660", "udf",
             "efivarfs", "fuse.portal", "fuse.gvfsd-fuse", "autofs"}
 _SKIP_MOUNT_PREFIX = ("/boot/efi", "/efi", "/snap/", "/var/snap/", "/var/lib/docker", "/run/", "/proc", "/sys")
+_USER_MOUNTS = "/run/media/"    # USB drives on Fedora, Arch, openSUSE (/media on Debian, Ubuntu)
 
 
 def _partitions():
     """[(mountpoint, device, fstype)] of the machine, also from inside Flatpak."""
     if host.IN_FLATPAK:
-        return [(m["mount"], m["device"], m["fstype"]) for m in host.mounts()
+        # findmnt writes a Btrfs subvolume as "/dev/sda2[/@home]"
+        return [(m["mount"], m["device"].split("[", 1)[0], m["fstype"]) for m in host.mounts()
                 if m["device"].startswith("/dev/")]
     return [(p.mountpoint, p.device, p.fstype) for p in psutil.disk_partitions(all=False)]
 
@@ -110,7 +124,9 @@ def list_mounts():
     """Real, user-visible filesystems: [(mountpoint, device, fstype)]."""
     out, seen = [], set()
     for mp, dev, fs in _partitions():
-        if fs in _SKIP_FS or mp.startswith(_SKIP_MOUNT_PREFIX):
+        if fs in _SKIP_FS:
+            continue
+        if mp.startswith(_SKIP_MOUNT_PREFIX) and not mp.startswith(_USER_MOUNTS):
             continue
         if dev.startswith("/dev/loop") or dev in seen:
             continue
@@ -180,15 +196,87 @@ class Disks:
 
 # --------------------------------------------------------------- Battery
 
-def read_battery():
+_POWER_SUPPLY = "/sys/class/power_supply"
+
+
+def _power_supplies():
+    """[{attribute: text}] of the computer's own batteries and chargers.
+
+    psutil.sensors_battery() is not used: on a desktop it reports the battery of a
+    wireless mouse, it reads only the first of two batteries, and it cannot tell
+    whether a laptop is plugged in when charging stops at a limit (80 %...).
+    """
+    out = []
     try:
-        b = psutil.sensors_battery()
-    except (AttributeError, OSError):
+        names = sorted(os.listdir(_POWER_SUPPLY))
+    except OSError:
+        return out
+    for name in names:
+        s = {}
+        for key in ("type", "scope", "present", "online", "status", "capacity",
+                    "energy_now", "energy_full", "power_now",
+                    "charge_now", "charge_full", "current_now"):
+            try:
+                with open(f"{_POWER_SUPPLY}/{name}/{key}") as f:
+                    s[key] = f.read().strip()
+            except (OSError, ValueError):
+                pass
+        if s.get("scope") != "Device" and s.get("present") != "0":   # Device: mouse, headset...
+            out.append(s)
+    return out
+
+
+def _total(batteries, key):
+    """Sum over all batteries, None if one of them does not say."""
+    try:
+        return sum(abs(int(b[key])) for b in batteries)
+    except (KeyError, ValueError):
         return None
-    if b is None:
+
+
+def read_battery():
+    supplies = _power_supplies()
+    bats = [s for s in supplies if s.get("type") == "Battery"]
+    if not bats:
         return None
-    secs = b.secsleft if isinstance(b.secsleft, int) and b.secsleft >= 0 else None
-    return {"percent": b.percent, "plugged": bool(b.power_plugged), "secsleft": secs}
+    percent = secs = None
+    for now_key, full_key, rate_key in (("energy_now", "energy_full", "power_now"),
+                                        ("charge_now", "charge_full", "current_now")):
+        now, full = _total(bats, now_key), _total(bats, full_key)
+        if now is not None and full:
+            percent = min(100.0, 100.0 * now / full)
+            rate = _total(bats, rate_key)
+            if rate:
+                secs = int(now / rate * 3600)
+            break
+    # The kernel's own figure, so that DeskMeter shows the same as the desktop
+    capacity = _total(bats, "capacity")
+    if capacity is not None and (percent is None or len(bats) == 1):
+        percent = min(100.0, capacity / len(bats))
+    if percent is None:
+        return None
+
+    states = {b.get("status") for b in bats}
+    if any(s.get("type") == "Mains" and s.get("online") == "1" for s in supplies):
+        plugged = True
+    elif "Discharging" in states:
+        plugged = False
+    else:
+        plugged = bool(states & {"Charging", "Full", "Not charging"})
+
+    # Plugged in is not the same as charging: many laptops stop at a limit (BIOS, TLP...)
+    if not plugged:
+        state = "discharging"
+    elif "Charging" in states:
+        state = "charging"
+    elif states == {"Full"} or percent >= 99.5:
+        state = "full"
+    elif states & {"Not charging", "Discharging"}:
+        state = "not charging"
+    else:
+        state = "plugged in"        # the battery does not say
+    return {"percent": percent, "plugged": plugged, "state": state,
+            "secsleft": None if plugged else secs}
 
 
 # ------------------------------------------------------------------ Fans

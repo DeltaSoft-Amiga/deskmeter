@@ -6,6 +6,8 @@ indicators cost nothing.
 
 import collections
 import threading
+import time
+import traceback
 
 from gi.repository import GLib
 
@@ -33,6 +35,7 @@ class Hub:
         self.media.on_art_loaded = self.redraw
         self.alerts = alerts.Alerts()
         self.has_battery = sensors.read_battery() is not None
+        self._battery_t = None        # last reading
         self.has_fans = bool(sensors.read_fans())
 
         self.data = {}
@@ -127,6 +130,13 @@ class Hub:
     # ----------------------------------------------------------------- tick
 
     def tick(self):
+        try:
+            self._read_all()
+        except Exception:  # noqa: BLE001 - GLib never calls a failed timer again
+            traceback.print_exc()
+        return True
+
+    def _read_all(self):
         needed = self.needed()
         d = self.data
         cpu = self.cpu.read()
@@ -164,7 +174,11 @@ class Hub:
         if "procs" in needed:
             d["procs"] = self.procs.read()
         if self.has_battery:
-            d["battery"] = sensors.read_battery()
+            now = time.monotonic()
+            every = self.cfg.get("battery_interval") or 0
+            if self._battery_t is None or now - self._battery_t >= every - 0.1:
+                d["battery"] = sensors.read_battery()
+                self._battery_t = now
         if "fans" in needed:
             d["fans"] = sensors.read_fans()
             for f in d["fans"]:
@@ -183,7 +197,6 @@ class Hub:
             for w in self.widgets:
                 if not w.needs_animation():
                     w.area.queue_draw()
-        return True
 
     def _animate(self):
         for i in range(2):
