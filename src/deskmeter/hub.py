@@ -6,6 +6,7 @@ indicators cost nothing.
 
 import collections
 import threading
+import traceback
 
 from gi.repository import GLib
 
@@ -127,6 +128,13 @@ class Hub:
     # ----------------------------------------------------------------- tick
 
     def tick(self):
+        try:
+            self._read_all()
+        except Exception:  # noqa: BLE001 - GLib never calls a failed timer again
+            traceback.print_exc()
+        return True
+
+    def _read_all(self):
         needed = self.needed()
         d = self.data
         cpu = self.cpu.read()
@@ -183,7 +191,6 @@ class Hub:
             for w in self.widgets:
                 if not w.needs_animation():
                     w.area.queue_draw()
-        return True
 
     def _animate(self):
         for i in range(2):
