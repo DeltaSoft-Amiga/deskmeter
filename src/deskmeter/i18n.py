@@ -104,6 +104,7 @@ _TABLES = {
         "Load": "Φορτίο", "up {0}": "ενεργό {0}", "load {0}": "φορτίο {0}",
         "Nothing playing": "Δεν παίζει τίποτα",
         "charging": "φορτίζει", "full": "γεμάτη", "on battery": "σε μπαταρία",
+        "not charging": "δεν φορτίζει", "plugged in": "στο ρεύμα",
         "{0} left": "ακόμη {0}", "rain {0}%": "βροχή {0}%",
         "Right-click → Settings…": "Δεξί κλικ → Ρυθμίσεις…",
         "Right-click → Settings… → Weather": "Δεξί κλικ → Ρυθμίσεις… → Καιρός",

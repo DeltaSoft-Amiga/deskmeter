@@ -180,15 +180,86 @@ class Disks:
 
 # --------------------------------------------------------------- Battery
 
-def read_battery():
+_POWER_SUPPLY = "/sys/class/power_supply"
+
+
+def _power_supplies():
+    """[{attribute: text}] of the computer's own batteries and chargers.
+
+    psutil.sensors_battery() is not used: on a desktop it reports the battery of a
+    wireless mouse, it reads only the first of two batteries, and it cannot tell
+    whether a laptop is plugged in when charging stops at a limit (80 %...).
+    """
+    out = []
     try:
-        b = psutil.sensors_battery()
-    except (AttributeError, OSError):
+        names = sorted(os.listdir(_POWER_SUPPLY))
+    except OSError:
+        return out
+    for name in names:
+        s = {}
+        for key in ("type", "scope", "present", "online", "status", "capacity",
+                    "energy_now", "energy_full", "power_now",
+                    "charge_now", "charge_full", "current_now"):
+            try:
+                with open(f"{_POWER_SUPPLY}/{name}/{key}") as f:
+                    s[key] = f.read().strip()
+            except (OSError, ValueError):
+                pass
+        if s.get("scope") != "Device" and s.get("present") != "0":   # Device: mouse, headset...
+            out.append(s)
+    return out
+
+
+def _total(batteries, key):
+    """Sum over all batteries, None if one of them does not say."""
+    try:
+        return sum(abs(int(b[key])) for b in batteries)
+    except (KeyError, ValueError):
         return None
-    if b is None:
+
+
+def read_battery():
+    supplies = _power_supplies()
+    bats = [s for s in supplies if s.get("type") == "Battery"]
+    if not bats:
         return None
-    secs = b.secsleft if isinstance(b.secsleft, int) and b.secsleft >= 0 else None
-    return {"percent": b.percent, "plugged": bool(b.power_plugged), "secsleft": secs}
+    percent = secs = None
+    for now_key, full_key, rate_key in (("energy_now", "energy_full", "power_now"),
+                                        ("charge_now", "charge_full", "current_now")):
+        now, full = _total(bats, now_key), _total(bats, full_key)
+        if now is not None and full:
+            percent = min(100.0, 100.0 * now / full)
+            rate = _total(bats, rate_key)
+            if rate:
+                secs = int(now / rate * 3600)
+            break
+    if percent is None:
+        capacity = _total(bats, "capacity")
+        if capacity is None:
+            return None
+        percent = capacity / len(bats)
+
+    states = {b.get("status") for b in bats}
+    if any(s.get("type") == "Mains" and s.get("online") == "1" for s in supplies):
+        plugged = True
+    elif "Discharging" in states:
+        plugged = False
+    else:
+        plugged = bool(states & {"Charging", "Full", "Not charging"})
+
+    # Plugged in is not the same as charging: many laptops stop at a limit (BIOS, TLP...)
+    if not plugged:
+        state = "discharging"
+    elif "Charging" in states:
+        state = "charging"
+    elif states == {"Full"} or percent >= 99.5:
+        state = "full"
+    elif states & {"Not charging", "Discharging"}:
+        state = "not charging"
+    else:
+        state = "plugged in"        # the battery does not say
+    return {"percent": percent, "plugged": plugged, "state": state,
+            "secsleft": None if plugged else secs}
 
 
 # ------------------------------------------------------------------ Fans

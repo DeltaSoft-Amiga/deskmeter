@@ -130,9 +130,10 @@ class Renderer:
             return (log_frac(n["down"]), "↓" + fmt_rate_short(n["down"]),
                     "↑" + fmt_rate_short(n["up"]), None)
         if key == "battery":
-            b = d.get("battery") or {"percent": 0, "plugged": True, "secsleft": None}
+            b = d.get("battery") or {"percent": 0, "plugged": True, "secsleft": None,
+                                      "state": "plugged in"}
             if b["plugged"]:
-                state = _("charging") if b["percent"] < 99.5 else _("full")
+                state = _(b["state"])      # charging, not charging, full, plugged in
             else:
                 state = (_("{0} left").format(fmt_duration(b["secsleft"]))
                          if b["secsleft"] else _("on battery"))
