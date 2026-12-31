@@ -85,9 +85,9 @@ class SettingsWindow(Gtk.Window):
         if page in PAGES:
             self.notebook.set_current_page(PAGES.index(page))
         self.show_all()
-        self.present()
         for w in widget.windows():
             w.reveal()
+        self.present()      # last: the widget comes to the front, but not over this window
 
     def widgets_changed(self):
         if self.target not in self.app.widgets:
