@@ -16,6 +16,11 @@ def main():
     if os.environ.get("WAYLAND_DISPLAY") and os.environ.get("DISPLAY"):
         os.environ.setdefault("GDK_BACKEND", "x11")
 
+    # Before GTK starts: the name task managers and window lists show
+    from gi.repository import GLib
+    GLib.set_prgname("deskmeter")
+    GLib.set_application_name("DeskMeter")
+
     from .app import DeskMeterApp
     app = DeskMeterApp()
     signal.signal(signal.SIGINT, signal.SIG_DFL)

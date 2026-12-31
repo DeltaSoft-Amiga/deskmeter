@@ -61,6 +61,7 @@ class Widget(Gtk.Window):
         self._menu = None
         self.renderer = Renderer(self)
 
+        self.set_icon_name("io.github.DeltaSoft_Amiga.deskmeter")
         self.set_decorated(False)
         self.set_resizable(False)
         self.set_skip_taskbar_hint(True)
